@@ -121,6 +121,53 @@ wiki/*.md -> semantic search or RAG -> chat UI -> answer with citations
 
 Keep source traceability by citing relevant wiki pages and, where possible, the raw files listed in each page's `Sources` section.
 
+## Phase 1: Ollama Embeddings POC
+
+This repo also includes a small Python learning lab that embeds three wiki pages with local Ollama, stores them in an in-memory Qdrant collection, and runs semantic search with cosine similarity.
+
+Default embedded pages:
+
+- `wiki/LLM Wiki.md`
+- `wiki/Vector Embeddings.md`
+- `wiki/Semantic Search.md`
+
+Install the project:
+
+```bash
+python3 -m pip install -e ".[dev]"
+```
+
+Make sure the Ollama embedding model is available:
+
+```bash
+ollama pull nomic-embed-text:latest
+```
+
+Run a semantic search:
+
+```bash
+llm-wiki-search "What is semantic search?"
+```
+
+You can also run the CLI as a module:
+
+```bash
+python3 -m llm_wiki_embeddings.cli "How do vector embeddings help search?"
+```
+
+Run automated tests:
+
+```bash
+python3 -m pytest
+```
+
+Notes:
+
+- Ollama must be running locally at `http://localhost:11434`.
+- The project uses Ollama's `/api/embeddings` endpoint with `nomic-embed-text:latest`.
+- Qdrant runs in local in-memory mode for Phase 1, so no Qdrant server or Docker container is required.
+- Embeddings are regenerated each time you run the command. There is no disk cache yet.
+
 ## Maintenance Rules
 
 - Keep pages focused on one concept.

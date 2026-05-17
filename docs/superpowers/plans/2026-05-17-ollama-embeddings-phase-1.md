@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a small package-style Python project that embeds three wiki markdown files with local Ollama and performs in-memory semantic search with cosine similarity.
+**Goal:** Build a small package-style Python project that embeds three wiki markdown files with local Ollama, stores them in local in-memory Qdrant, and performs semantic search with cosine similarity.
 
-**Architecture:** The package lives under `src/llm_wiki_embeddings/` and separates file loading, Ollama HTTP calls, cosine similarity, search orchestration, and CLI output. Automated tests use fake embedding clients so they do not require Ollama. Live Ollama verification is a documented manual step.
+**Architecture:** The package lives under `src/llm_wiki_embeddings/` and separates file loading, Ollama HTTP calls, cosine similarity, Qdrant vector storage, search orchestration, and CLI output. Automated tests use fake embedding and Qdrant clients so they do not require Ollama or a Qdrant server. Live Ollama verification is a documented manual step.
 
-**Tech Stack:** Python 3.11+, standard library HTTP via `urllib.request`, `pytest`, package metadata in `pyproject.toml`, console script entry point `llm-wiki-search`.
+**Tech Stack:** Python 3.11+, standard library HTTP via `urllib.request`, `qdrant-client` in local in-memory mode, `pytest`, package metadata in `pyproject.toml`, console script entry point `llm-wiki-search`.
 
 ---
 
@@ -17,12 +17,14 @@
 - Create `src/llm_wiki_embeddings/wiki_loader.py`: default wiki file list, `WikiDocument` dataclass, title extraction, preview extraction, document loading.
 - Create `src/llm_wiki_embeddings/similarity.py`: cosine similarity and vector validation.
 - Create `src/llm_wiki_embeddings/ollama_client.py`: local Ollama embedding client and setup-friendly exceptions.
+- Create `src/llm_wiki_embeddings/vector_store.py`: local in-memory Qdrant indexing and search wrapper.
 - Create `src/llm_wiki_embeddings/search.py`: `SearchResult` dataclass and search orchestration.
 - Create `src/llm_wiki_embeddings/cli.py`: `argparse` CLI and user-friendly output/errors.
 - Create `tests/test_wiki_loader.py`: document loading tests.
 - Create `tests/test_similarity.py`: cosine similarity tests.
 - Create `tests/test_search.py`: ranking tests using fake embeddings.
 - Create `tests/test_ollama_client.py`: Ollama response parsing and friendly error tests without live Ollama.
+- Create `tests/test_vector_store.py`: Qdrant wrapper tests using a fake client.
 - Create `tests/test_cli.py`: CLI output and error behavior tests.
 - Modify `README.md`: add Phase 1 setup, test, and manual Ollama verification commands.
 

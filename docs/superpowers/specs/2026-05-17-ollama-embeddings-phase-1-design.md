@@ -2,9 +2,9 @@
 
 ## Goal
 
-Create a small, beginner-friendly Python package that proves the project can call local Ollama, generate text embeddings with `nomic-embed-text:latest`, and run a simple in-memory semantic search using cosine similarity.
+Create a small, beginner-friendly Python package that proves the project can call local Ollama, generate text embeddings with `nomic-embed-text:latest`, store them in local in-memory Qdrant, and run a simple semantic search using cosine similarity.
 
-This phase intentionally excludes Qdrant, Chroma, pgvector, LangChain, LlamaIndex, and any vector database. It is a learning lab foundation, not a production retrieval system.
+This phase intentionally excludes Chroma, pgvector, LangChain, LlamaIndex, and any production vector database deployment. Qdrant is used only in local in-memory mode so the lab demonstrates a real vector-store API without requiring Docker or a server.
 
 ## Scope
 
@@ -18,6 +18,7 @@ src/
     ├── ollama_client.py
     ├── search.py
     ├── similarity.py
+    ├── vector_store.py
     └── wiki_loader.py
 ```
 
@@ -39,9 +40,11 @@ Including `LLM Wiki.md` keeps the demo grounded in this repository's core concep
 
 `ollama_client.py` will call the local Ollama embeddings API using the model `nomic-embed-text:latest`. It will isolate HTTP details from the rest of the package so search logic does not depend on request formatting.
 
-`similarity.py` will implement cosine similarity with plain Python. It will validate vectors before comparing them so empty or malformed vectors fail clearly.
+`similarity.py` will implement cosine similarity with plain Python for learning and unit-test coverage. It will validate vectors before comparing them so empty or malformed vectors fail clearly.
 
-`search.py` will coordinate loading documents, embedding documents and the query, computing scores, and returning ranked results.
+`vector_store.py` will create an in-memory Qdrant collection configured with cosine distance, upsert wiki document vectors, and return scored matches with document metadata.
+
+`search.py` will coordinate loading documents, embedding documents and the query, indexing into Qdrant, searching Qdrant, and returning ranked results.
 
 `cli.py` will provide a beginner-friendly command such as:
 
@@ -57,7 +60,7 @@ The command will print ranked results with score, file path, title, and a short 
 2. `wiki_loader.py` loads the three default wiki pages.
 3. `ollama_client.py` sends each page and the query to local Ollama.
 4. Ollama returns one embedding vector per input.
-5. `similarity.py` computes cosine similarity between the query vector and each document vector.
+5. Qdrant computes cosine similarity between the query vector and indexed document vectors.
 6. `search.py` sorts results from highest score to lowest score.
 7. `cli.py` prints the ranked result list.
 
@@ -71,6 +74,7 @@ Errors should explain the likely fix in plain language:
 - If the model is unavailable, suggest `ollama pull nomic-embed-text:latest`.
 - If a default wiki file is missing, show the missing path.
 - If Ollama returns an empty or malformed embedding, fail with a clear validation error.
+- If `qdrant-client` is missing, suggest installing the project with `python3 -m pip install -e '.[dev]'`.
 
 The CLI should avoid large tracebacks for expected setup issues.
 
@@ -85,13 +89,14 @@ Test coverage will include:
 - Computing cosine similarity correctly.
 - Rejecting empty or mismatched vectors.
 - Ranking search results by descending similarity score.
+- Indexing document payloads into the Qdrant vector store wrapper.
 - CLI output and exit behavior using mocked search results.
 
 Live Ollama usage can be documented as a manual verification step rather than a required automated test.
 
 ## Non-Goals
 
-- No vector database.
+- No persistent vector database.
 - No LangChain or LlamaIndex.
 - No embedding cache.
 - No chunking strategy beyond one embedding per selected markdown file.
